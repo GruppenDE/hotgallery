@@ -4873,6 +4873,10 @@
                 } catch (e) {}
             }
             if (deferredPrompt) return;
+            // En PC solo se muestra el aviso si el navegador ofrece instalar
+            // (evento beforeinstallprompt); si ya está instalada, no sale nada.
+            const isMobile = isIos || /android/i.test(navigator.userAgent);
+            if (!isMobile) return;
             if (installed) showInstalled(); else showInstall();
         }
         checkInstalled();
