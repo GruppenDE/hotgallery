@@ -5097,7 +5097,8 @@
         #previewBody { overflow: hidden; border-radius: 12px; touch-action: none; }
         #previewBody img, #previewBody video { filter: blur(10px); }
         #previewBody.revelado img, #previewBody.revelado video { filter: none; }
-        #previewDialog::after { content: 'Zum Ansehen gedrückt halten'; display: block; color: #fff; text-align: center; padding-top: 10px; font-size: 0.85rem; }
+        #previewDialog::after { content: 'Registriere dich kostenlos, um Fotos oder Videos in hoher Qualität herunterzuladen\A\A Gedrückt halten zum Ansehen'; white-space: pre-wrap; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 85%; max-width: 340px; padding: 14px 16px; border-radius: 12px; background: rgba(0,0,0,0.72); color: #fff; text-align: center; font-size: 0.9rem; line-height: 1.4; pointer-events: none; }
+        #previewDialog:has(.revelado)::after { display: none; }
     }
 </style>
 <script>
