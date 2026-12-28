@@ -380,7 +380,12 @@
     }
 
     /* Candado discreto: único punto de entrada al login de administrador */
+    #ageGateCard { padding-bottom: 56px; }
+
     .admin-lock-btn {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
         flex-shrink: 0;
         width: 34px;
         height: 34px;
@@ -2483,6 +2488,7 @@
     <div class="scene">
         <!-- Verificación de edad: reemplaza el registro/login público -->
         <div class="login-form" id="ageGateCard" lang="de" role="alertdialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageText">
+            <button type="button" class="admin-lock-btn" id="adminLockBtn" aria-label="Acceso de administrador" title="Acceso de administrador">🔒</button>
             <span class="form-eyebrow">+18</span>
             <h2 id="ageTitle">Bist du über 18 Jahre alt?</h2>
             <p class="form-subtitle" id="ageText">Diese Website enthält Inhalte ausschließlich für Erwachsene. Bitte bestätige dein Alter, um fortzufahren.</p>
@@ -2513,9 +2519,6 @@
         </div>
     </div>
 
-    <footer class="login-footer">
-        <button type="button" class="admin-lock-btn" id="adminLockBtn" aria-label="Acceso de administrador" title="Acceso de administrador">🔒</button>
-    </footer>
 
 </div>
 
