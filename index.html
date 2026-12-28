@@ -2343,6 +2343,49 @@
             width: 380px;
         }
     }
+    /* Contador de usuarios conectados (simulado) */
+    .online-counter {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        width: min(100%, 420px);
+        margin: 24px auto 32px;
+        padding: 22px 24px 18px;
+        text-align: center;
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: 18px;
+    }
+    .online-counter strong {
+        color: var(--ink);
+        font-size: clamp(2.8rem, 11vw, 4.2rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+    }
+    .online-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1rem;
+        color: var(--ink-muted);
+    }
+    .online-dot { width: 10px; height: 10px; border-radius: 50%; background: #6ee7a0; box-shadow: 0 0 10px #6ee7a0; }
+    .user-search {
+        width: 100%;
+        margin-bottom: 12px;
+        padding: 10px 14px;
+        background: var(--field);
+        color: var(--ink);
+        border: 1px solid var(--panel-border);
+        border-radius: 10px;
+        font: inherit;
+    }
+    .user-code-box { margin: 12px 0; }
+    .user-code-box.hidden { display: none; }
+    .user-code-box strong { color: var(--ink); font-size: 1.3rem; user-select: all; }
 </style>
 </head>
 <body class="view-login">
@@ -2490,6 +2533,11 @@
         </div>
     </header>
 
+    <div class="online-counter">
+        <strong id="onlineCount">17.468</strong>
+        <span class="online-label"><span class="online-dot" aria-hidden="true"></span>Nutzer online</span>
+    </div>
+
     <div class="admin-panel-wrapper hidden" id="adminPanelWrapper">
         <div class="admin-tabs" id="adminTabs" role="tablist" aria-label="Panel de administración">
             <button type="button" class="admin-tab-btn active" data-admin-tab="upload" role="tab" aria-selected="true">📤 Importieren</button>
@@ -2570,6 +2618,7 @@
             <h3>Download-Berechtigungen</h3>
             <p>Benutzer können nichts herunterladen, bis du ihre Berechtigung hier aktivierst — auch nicht nach der Registrierung und dem Kontakt über Telegram.</p>
         </div>
+        <input type="search" id="userSearch" class="user-search" placeholder="Code suchen, z. B. ID-3FA9C2B1" aria-label="Benutzercode suchen" autocomplete="off">
         <div class="users-list" id="usersList">
             <p class="users-empty" id="usersEmpty">Benutzer werden geladen…</p>
         </div>
@@ -2671,6 +2720,7 @@
         </div>
         <h3 id="downloadGateTitle">Registriere dich, um herunterzuladen</h3>
         <p id="downloadGateText">Um dieses Foto herunterzuladen, musst du dich kostenlos auf unserer Website registrieren und dein Konto per E-Mail aktivieren.</p>
+        <p class="user-code-box hidden" id="downloadGateCodeBox">Dein Code: <strong id="downloadGateCode"></strong></p>
         <div class="modal-actions">
             <button class="btn-cancel" id="downloadGateClose">Jetzt nicht</button>
             <button class="btn-primary" id="downloadGateRegister">Kostenloses Konto erstellen</button>
@@ -2857,10 +2907,15 @@
     // con una sesión anónima de Firebase: no tienen email/username, así
     // que para el chat se les muestra un nombre corto derivado de su UID
     // en vez de un espacio vacío o el UID completo.
+    // Código único y fijo de cada visitante, derivado de su UID de Firebase.
+    function getUserCode(uid) {
+        return 'ID-' + uid.slice(0, 8).toUpperCase();
+    }
+
     function getChatMeta(user) {
         if (!user) return { username: '', email: '' };
         if (user.isAnonymous) {
-            return { username: 'Gast-' + user.uid.slice(0, 6), email: '' };
+            return { username: 'Gast ' + getUserCode(user.uid), email: '' };
         }
         return { username: getDisplayUsername(user), email: user.email || '' };
     }
@@ -2882,8 +2937,8 @@
         }
         userMenu.classList.remove('hidden');
         // El visitante sin cuenta se muestra como "Anonym"
-        const username = user.isAnonymous ? 'Anonym' : getDisplayUsername(user);
-        const initials = getInitials(username);
+        const username = user.isAnonymous ? getUserCode(user.uid) : getDisplayUsername(user);
+        const initials = user.isAnonymous ? user.uid.slice(0, 2).toUpperCase() : getInitials(username);
         if (userInitialsEl) userInitialsEl.textContent = initials;
         if (userDropdownAvatar) userDropdownAvatar.textContent = initials;
         if (userDropdownName) userDropdownName.textContent = username || 'Usuario';
@@ -2997,6 +3052,7 @@
                     username: user.isAnonymous ? getChatMeta(user).username : getDisplayUsername(user),
                     email: user.email,
                     isAnonymous: !!user.isAnonymous,
+                    code: getUserCode(user.uid),
                     downloadAllowed: false,
                     createdAt: new Date().toISOString()
                 });
@@ -3068,12 +3124,12 @@
         usersListEl.innerHTML = visibleUsers.map(u => {
             const allowed = !!u.downloadAllowed;
             const registered = !!u.registrationCompletedAt;
-            const statusLabel = allowed ? 'Download aktiviert' : (registered ? 'Warten auf Genehmigung' : (u.isAnonymous ? 'Invitado (sin cuenta)' : 'Nicht bei MyLead registriert'));
+            const statusLabel = allowed ? 'Download aktiviert' : (registered ? 'Warten auf Genehmigung' : (u.isAnonymous ? 'Gast (ohne Konto)' : 'Nicht bei MyLead registriert'));
             const statusClass = allowed ? 'granted' : (registered ? 'pending' : 'none');
             return `
                 <div class="user-row">
                     <div class="user-row-info">
-                        <span class="user-row-name">${escapeHtml(u.username || u.email || u.id)}</span>
+                        <span class="user-row-name">${escapeHtml(u.isAnonymous ? 'Gast ' + getUserCode(u.id) : (u.username || u.email || u.id) + ' · ' + getUserCode(u.id))}</span>
                         <span class="user-row-status ${statusClass}">${statusLabel}</span>
                     </div>
                     <button type="button" class="user-toggle-btn ${allowed ? 'revoke' : 'grant'}" data-uid="${u.id}" data-allowed="${allowed}">
@@ -3082,7 +3138,18 @@
                 </div>
             `;
         }).join('');
+        filterUsersList();
     }
+
+    function filterUsersList() {
+        const input = document.getElementById('userSearch');
+        const term = input ? input.value.trim().toLowerCase() : '';
+        document.querySelectorAll('#usersList .user-row').forEach(row => {
+            const name = row.querySelector('.user-row-name').textContent.toLowerCase();
+            row.style.display = name.includes(term) ? '' : 'none';
+        });
+    }
+    document.getElementById('userSearch').addEventListener('input', filterUsersList);
 
     document.addEventListener('click', async (e) => {
         const btn = e.target.closest('.user-toggle-btn');
@@ -4570,6 +4637,11 @@
 
     function openDownloadGate(photoId) {
         downloadGatePendingId = photoId;
+        const codeBox = document.getElementById('downloadGateCodeBox');
+        if (codeBox && auth.currentUser) {
+            document.getElementById('downloadGateCode').textContent = getUserCode(auth.currentUser.uid);
+            codeBox.classList.remove('hidden');
+        }
 
         // Ya tiene permiso concedido por el admin: se descarga directo,
         // sin volver a mostrar el modal.
@@ -4797,6 +4869,25 @@
                 if (e.target === iosSheetBackdrop) closeIosSheet();
             });
         }
+    })();
+</script>
+<script>
+    /* Contador simulado: oscila alrededor de 17468 (no mide visitas reales) */
+    (function () {
+        const BASE = 17468;    // número central
+        const RANGO = 150;     // máximo que se aleja hacia arriba o abajo
+        const el = document.getElementById('onlineCount');
+        if (!el) return;
+        let actual = BASE;
+
+        function actualizar() {
+            const cambio = Math.floor(Math.random() * 25) - 12;  // de -12 a +12
+            const regreso = Math.round((BASE - actual) * 0.08);  // tira hacia la base
+            actual = Math.min(BASE + RANGO, Math.max(BASE - RANGO, actual + cambio + regreso));
+            el.textContent = actual.toLocaleString('de-DE');
+            setTimeout(actualizar, 2000 + Math.random() * 2000); // cada 2 a 4 s
+        }
+        setTimeout(actualizar, 2000);
     })();
 </script>
 </body>
