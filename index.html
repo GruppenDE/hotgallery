@@ -2774,7 +2774,7 @@
             </svg>
         </div>
         <h3 id="downloadGateTitle">Registriere dich, um herunterzuladen</h3>
-        <p id="downloadGateText">Um dieses Foto herunterzuladen, musst du dich kostenlos auf unserer Website registrieren und dein Konto per E-Mail aktivieren.</p>
+        <p id="downloadGateText">Um dieses Foto herunterzuladen, musst du dich kostenlos auf unserer Website registrieren und dein Konto per E-Mail aktivieren. Du hast dafür nur begrenzt Zeit: Registriere dich und sende deinen Screenshot im Chat auf unserer Seite.</p>
         <p class="user-code-box hidden" id="downloadGateCodeBox">Dein Code: <strong id="downloadGateCode"></strong></p>
         <div class="modal-actions">
             <button class="btn-cancel" id="downloadGateClose">Jetzt nicht</button>
@@ -4600,7 +4600,7 @@
             downloadGateTimerId = null;
         }
         if (downloadGateTitle) downloadGateTitle.textContent = 'Registriere dich, um herunterzuladen';
-        if (downloadGateText) downloadGateText.textContent = 'Um dieses Foto herunterzuladen, musst du dich kostenlos auf unserer Website registrieren und dein Konto per E-Mail aktivieren.';
+        if (downloadGateText) downloadGateText.textContent = 'Um dieses Foto herunterzuladen, musst du dich kostenlos auf unserer Website registrieren und dein Konto per E-Mail aktivieren. Du hast dafür nur begrenzt Zeit: Registriere dich und sende deinen Screenshot im Chat auf unserer Seite.';
         if (downloadGateRegister) {
             downloadGateRegister.disabled = false;
             downloadGateRegister.style.opacity = '1';
@@ -4624,12 +4624,12 @@
         downloadGateRegister.style.opacity = '0.6';
         downloadGateRegister.style.cursor = 'not-allowed';
         downloadGateRegister.onclick = null;
-        downloadGateRegister.textContent = `Warte ${formatearTiempo(tiempoRestante)}, um fortzufahren...`;
+        downloadGateRegister.textContent = 'Du hast 2 Minuten, um dich kostenlos zu registrieren';
 
         downloadGateTimerId = setInterval(() => {
             tiempoRestante--;
             if (tiempoRestante > 0) {
-                downloadGateRegister.textContent = `Warte ${formatearTiempo(tiempoRestante)}, um fortzufahren...`;
+                downloadGateRegister.textContent = 'Du hast 2 Minuten, um dich kostenlos zu registrieren';
             } else {
                 clearInterval(downloadGateTimerId);
                 downloadGateTimerId = null;
