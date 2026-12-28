@@ -3724,6 +3724,20 @@
         });
     }
 
+    // Clic en el logo (cabecera o footer): vuelve a la sección de inicio.
+    document.querySelectorAll('.site-nav-logo, .footer-brand-logo').forEach(logo => {
+        logo.style.cursor = 'pointer';
+        logo.setAttribute('role', 'link');
+        logo.setAttribute('tabindex', '0');
+        const irAInicio = () => {
+            const inicio = document.querySelector('#navMenu .nav-link[data-section="inicio"]');
+            if (inicio) inicio.click();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        logo.addEventListener('click', irAInicio);
+        logo.addEventListener('keydown', (e) => { if (e.key === 'Enter') irAInicio(); });
+    });
+
     /* ============================================
        VISTA 2: PANEL DE ADMINISTRACIÓN (galería)
        ============================================ */
