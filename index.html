@@ -2956,10 +2956,32 @@
     function goToGallery() {
         body.classList.remove('view-login');
         body.classList.add('view-gallery');
+        leerRuta();
         applyRoleUI();
-        currentPage = 1;
-        loadPage(currentSection, 1);
+        loadPage(currentSection, currentPage);
     }
+
+    // Dirección de cada categoría y página: #videos, #videos-2, etc.
+    function leerRuta() {
+        const m = location.hash.match(/^#(inicio|videos|anime|premium|adultos)(?:-([1-9]\d{0,2}))?$/);
+        currentSection = m ? m[1] : 'inicio';
+        currentPage = m && m[2] ? Number(m[2]) : 1;
+        document.querySelectorAll('#navMenu .nav-link[data-section]').forEach(l =>
+            l.classList.toggle('active', l.dataset.section === currentSection));
+    }
+
+    function guardarRuta() {
+        const ruta = '#' + currentSection + (currentPage > 1 ? '-' + currentPage : '');
+        if (location.hash !== ruta) history.pushState(null, '', ruta);
+    }
+
+    // Botones atrás/adelante del navegador y enlaces escritos a mano.
+    window.addEventListener('hashchange', () => {
+        if (!body.classList.contains('view-gallery')) return;
+        leerRuta();
+        applyRoleUI();
+        loadPage(currentSection, currentPage);
+    });
 
     function goToLogin() {
         body.classList.remove('view-gallery');
@@ -3740,6 +3762,7 @@
 
                 currentSection = link.dataset.section || 'inicio';
                 currentPage = 1;
+                guardarRuta();
                 loadPage(currentSection, 1);
                 applyRoleUI();
                 if (typeof render === 'function') render();
@@ -4216,6 +4239,7 @@
 
     function goToPage(page) {
         currentPage = page;
+        guardarRuta();
         loadPage(currentSection, page);
         galleryGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
