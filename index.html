@@ -2420,25 +2420,21 @@
         <img src="favicon-192.png" alt="" width="36" height="36">
     </div>
     <div class="pwa-install-text">
-        <strong id="pwaInstallTitle">Instalar la app</strong>
-        <span id="pwaInstallSubtitle">Agrégala a tu pantalla de inicio para un acceso más rápido</span>
+        <strong id="pwaInstallTitle">App installieren</strong>
+        <span id="pwaInstallSubtitle">Füge sie für schnelleren Zugriff zum Startbildschirm hinzu</span>
     </div>
     <div class="pwa-install-actions">
-        <button type="button" id="pwaInstallBtn" class="pwa-install-btn">Instalar</button>
-        <button type="button" id="pwaInstallClose" class="pwa-install-close" aria-label="Cerrar">&times;</button>
+        <button type="button" id="pwaInstallBtn" class="pwa-install-btn">Installieren</button>
+        <button type="button" id="pwaInstallClose" class="pwa-install-close" aria-label="Schließen">&times;</button>
     </div>
 </div>
 
 <!-- Hoja de instrucciones para iOS (Safari no tiene prompt nativo) -->
 <div id="pwaIosSheetBackdrop" class="pwa-ios-sheet-backdrop" hidden>
     <div class="pwa-ios-sheet">
-        <button type="button" id="pwaIosSheetClose" class="pwa-ios-sheet-close" aria-label="Cerrar">&times;</button>
-        <h3>Instalar en iPhone / iPad</h3>
-        <ol>
-            <li>Toca el botón <strong>Compartir</strong> <span class="pwa-ios-icon">⬆️</span> en la barra de Safari.</li>
-            <li>Desplázate y elige <strong>“Añadir a pantalla de inicio”</strong>.</li>
-            <li>Confirma tocando <strong>“Añadir”</strong>.</li>
-        </ol>
+        <button type="button" id="pwaIosSheetClose" class="pwa-ios-sheet-close" aria-label="Schließen">&times;</button>
+        <h3 id="pwaSheetTitle">App installieren</h3>
+        <ol id="pwaSheetSteps"></ol>
     </div>
 </div>
 
@@ -4755,11 +4751,8 @@
        instalación / detección de instalación previa.
        ============================================ */
     (function () {
-        const LS_INSTALLED_KEY = 'pwa_app_installed';
-        // Ya no se usa una clave persistente de "descartado por X días":
-        // el cierre del banner solo dura la visita actual (variable en memoria),
-        // así que al recargar la página el aviso vuelve a aparecer si el usuario
-        // todavía no instaló la app.
+        // Marca antigua: se borra porque seguía activa tras desinstalar la app.
+        try { localStorage.removeItem('pwa_app_installed'); } catch (e) {}
         let dismissedThisVisit = false;
 
         const banner = document.getElementById('pwaInstallBanner');
@@ -4789,16 +4782,8 @@
                 window.navigator.standalone === true;
         }
 
-        function wasDismissedRecently() {
-            return dismissedThisVisit;
-        }
-
-        function dismissBanner() {
-            hideBanner();
-            dismissedThisVisit = true;
-        }
-
         function showBanner() {
+            if (dismissedThisVisit) return;
             banner.hidden = false;
             requestAnimationFrame(() => banner.classList.add('visible'));
         }
@@ -4808,76 +4793,78 @@
             setTimeout(() => { banner.hidden = true; }, 400);
         }
 
-        // -------------------------------------------------
-        // Caso 1: la app YA se está ejecutando instalada
-        // (abierta desde el ícono en el celular). No mostramos nada.
-        // -------------------------------------------------
-        if (isRunningStandalone()) {
-            localStorage.setItem(LS_INSTALLED_KEY, 'true');
-            return;
-        }
+        // Abierta como app instalada: no hace falta ningún aviso.
+        if (isRunningStandalone()) return;
 
-        // -------------------------------------------------
-        // Caso 2: se abrió desde el navegador, pero ya sabemos
-        // (por una instalación anterior) que el usuario tiene la
-        // app instalada en su celular -> solo un aviso informativo,
-        // sin volver a pedir que la instale.
-        // -------------------------------------------------
-        if (localStorage.getItem(LS_INSTALLED_KEY) === 'true') {
-            bannerTitle.textContent = 'Ya tienes la app instalada';
-            bannerSubtitle.textContent = 'Ábrela desde el ícono en tu pantalla de inicio';
-            banner.classList.add('pwa-already-installed');
-            if (!wasDismissedRecently()) showBanner();
-            btnClose.addEventListener('click', () => dismissBanner());
-            return;
-        }
-
-        // -------------------------------------------------
-        // Caso 3: todavía no está instalada -> ofrecer instalarla.
-        // -------------------------------------------------
         let deferredPrompt = null;
 
-        // Android / Chrome / Edge: evento nativo de instalación
+        function showInstall() {
+            banner.classList.remove('pwa-already-installed');
+            bannerTitle.textContent = 'App installieren';
+            bannerSubtitle.textContent = 'Füge sie für schnelleren Zugriff zum Startbildschirm hinzu';
+            showBanner();
+        }
+
+        function showInstalled() {
+            banner.classList.add('pwa-already-installed');
+            bannerTitle.textContent = 'Die App ist bereits installiert';
+            bannerSubtitle.textContent = 'Öffne sie über das Symbol auf deinem Startbildschirm';
+            showBanner();
+        }
+
+        // El navegador solo lanza este evento si la app NO está instalada.
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            if (!wasDismissedRecently()) {
-                bannerTitle.textContent = 'Instalar la app';
-                bannerSubtitle.textContent = 'Agrégala a tu pantalla de inicio para un acceso más rápido';
-                showBanner();
-            }
+            showInstall();
         });
 
-        // iOS Safari no dispara "beforeinstallprompt": mostramos el
-        // banner igual, y al tocar "Instalar" abrimos instrucciones manuales.
-        if (isIos && !wasDismissedRecently()) {
-            bannerTitle.textContent = 'Instalar la app';
-            bannerSubtitle.textContent = 'Toca “Instalar” para ver cómo agregarla a tu pantalla de inicio';
-            showBanner();
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            showInstalled();
+        });
+
+        // Comprobación real de instalación (Chrome en Android).
+        async function checkInstalled() {
+            let installed = false;
+            if (navigator.getInstalledRelatedApps) {
+                try {
+                    installed = (await navigator.getInstalledRelatedApps()).length > 0;
+                } catch (e) {}
+            }
+            if (deferredPrompt) return;
+            if (installed) showInstalled(); else showInstall();
+        }
+        checkInstalled();
+
+        // Instrucciones manuales cuando no hay instalación automática.
+        function openSheet() {
+            const steps = isIos
+                ? ['Tippe in Safari auf <strong>Teilen</strong> ⬆️.',
+                   'Wähle <strong>„Zum Home-Bildschirm“</strong>.',
+                   'Bestätige mit <strong>„Hinzufügen“</strong>.']
+                : ['Öffne diese Seite in <strong>Chrome</strong>.',
+                   'Tippe auf das Menü <strong>⋮</strong>.',
+                   'Wähle <strong>„App installieren“</strong> oder <strong>„Zum Startbildschirm hinzufügen“</strong>.'];
+            document.getElementById('pwaSheetSteps').innerHTML = steps.map(t => '<li>' + t + '</li>').join('');
+            iosSheetBackdrop.hidden = false;
+            requestAnimationFrame(() => iosSheetBackdrop.classList.add('visible'));
         }
 
         btnInstall.addEventListener('click', async () => {
             if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
+                const promptEvent = deferredPrompt;
                 deferredPrompt = null;
-                if (outcome === 'accepted') {
-                    localStorage.setItem(LS_INSTALLED_KEY, 'true');
-                }
+                promptEvent.prompt();
+                await promptEvent.userChoice;
                 hideBanner();
-            } else if (isIos) {
-                iosSheetBackdrop.hidden = false;
-                requestAnimationFrame(() => iosSheetBackdrop.classList.add('visible'));
             } else {
-                hideBanner();
+                openSheet();
             }
         });
 
-        btnClose.addEventListener('click', () => dismissBanner());
-
-        // Cuando el navegador confirma que la PWA quedó instalada
-        window.addEventListener('appinstalled', () => {
-            localStorage.setItem(LS_INSTALLED_KEY, 'true');
+        btnClose.addEventListener('click', () => {
+            dismissedThisVisit = true;
             hideBanner();
         });
 

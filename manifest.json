@@ -8,6 +8,9 @@
   "orientation": "portrait",
   "background_color": "#0b0b0e",
   "theme_color": "#0b0b0e",
+  "related_applications": [
+    { "platform": "webapp", "url": "https://TU-DOMINIO/manifest.json" }
+  ],
   "icons": [
     {
       "src": "favicon-32.png",
