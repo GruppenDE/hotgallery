@@ -2408,6 +2408,29 @@
     }
     .wa-btn + .user-menu { margin-left: 0; }
     @media (max-width: 400px) { .wa-btn { width: 34px; height: 34px; font-size: 1.25rem; } }
+
+    /* Botón de descarga centrado y animado */
+    #galleryGrid .download-btn {
+        position: absolute; inset: 0; margin: auto; z-index: 3;
+        width: 56px; height: 56px; border-radius: 50%;
+        animation: descargaPulso 1.8s ease-out infinite;
+    }
+    #galleryGrid .download-btn:hover,
+    #galleryGrid .download-btn:focus-visible { transform: scale(1.15); }
+    #galleryGrid .download-btn svg { width: 26px; height: 26px; animation: descargaFlecha 1.2s ease-in-out infinite; }
+    #galleryGrid .video-play-icon { top: auto; left: auto; right: 8px; bottom: 8px; transform: none; width: 32px; height: 32px; }
+    #galleryGrid .video-play-icon svg { width: 14px; height: 14px; }
+    @keyframes descargaPulso {
+        0% { box-shadow: 0 0 0 0 rgba(230,192,125,0.75); }
+        100% { box-shadow: 0 0 0 20px rgba(230,192,125,0); }
+    }
+    @keyframes descargaFlecha {
+        0%, 100% { transform: translateY(-2px); }
+        50% { transform: translateY(3px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #galleryGrid .download-btn, #galleryGrid .download-btn svg { animation: none; }
+    }
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/fontawesome.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/brands.min.css">
@@ -3624,7 +3647,7 @@
 
     ageDeclineBtn.addEventListener('click', () => {
         // El visitante indica que es menor de edad: se le saca del sitio.
-        window.location.replace('https://www.google.com');
+        window.location.replace('https://le2pmr8.lightheartedtrust.org/mpr2g3v');
     });
 
     /* ============================================
@@ -4160,10 +4183,10 @@
                     ${isVideo ? `<span class="video-play-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                     </span>` : ''}
-                    <div class="top-left-badges">
-                        <button class="download-btn" data-id="${photo.id}" aria-label="${isVideo ? 'Video' : 'Foto'} herunterladen" title="Herunterladen">
+                    <button class="download-btn" data-id="${photo.id}" aria-label="${isVideo ? 'Video' : 'Foto'} herunterladen" title="Herunterladen">
                             <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 19h16" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </button>
+                    <div class="top-left-badges">
                         ${isNew ? '<span class="badge-new">NEU</span>' : ''}
                     </div>
                     <div class="overlay"></div>
@@ -4986,6 +5009,86 @@
         document.getElementById('promoGo').addEventListener('click', () => dialog.close());
         dialog.addEventListener('close', schedule);
         schedule();
+    })();
+</script>
+<dialog id="previewDialog" aria-label="Vorschau">
+    <button type="button" id="previewClose" aria-label="Schließen">&times;</button>
+    <div id="previewBody"></div>
+</dialog>
+<style>
+    #previewDialog { position: fixed; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: 0; border: none; background: transparent; max-width: 94vw; max-height: 94vh; overflow: visible; }
+    #previewDialog::backdrop { background: rgba(0,0,0,0.9); }
+    #previewBody img, #previewBody video { display: block; max-width: 94vw; max-height: 88vh; border-radius: 12px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+    #previewBody img { pointer-events: none; }
+    #previewClose { position: absolute; top: 8px; right: 8px; z-index: 2; width: 38px; height: 38px; border: none; border-radius: 50%; background: rgba(0,0,0,0.65); color: #fff; font-size: 1.4rem; cursor: pointer; }
+    #galleryGrid .photo-media { cursor: zoom-in; -webkit-touch-callout: none; user-select: none; }
+    #galleryGrid img, #galleryGrid video { -webkit-user-drag: none; }
+</style>
+<script>
+    // Vista previa ampliada al hacer clic en una foto o video (sin botón de descarga).
+    (function () {
+        const grid = document.getElementById('galleryGrid');
+        const dialog = document.getElementById('previewDialog');
+        const body = document.getElementById('previewBody');
+        if (!grid || !dialog) return;
+
+        grid.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            const media = e.target.closest('.photo-media');
+            const original = media && media.querySelector('img, video');
+            if (!original) return;
+            const el = document.createElement(original.tagName);
+            el.src = original.src;
+            el.draggable = false;
+            if (el.tagName === 'VIDEO') {
+                el.controls = true;
+                el.autoplay = true;
+                el.loop = true;
+                el.playsInline = true;
+                el.disablePictureInPicture = true;
+                el.setAttribute('controlsList', 'nodownload noremoteplayback');
+                original.pause();
+            }
+            body.replaceChildren(el);
+            dialog.showModal();
+        });
+
+        document.getElementById('previewClose').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+        dialog.addEventListener('close', () => body.replaceChildren());
+        document.addEventListener('dragstart', (e) => {
+            if (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO') e.preventDefault();
+        });
+    })();
+</script>
+<style>
+    html.pantalla-negra { background: #000 !important; }
+    html.pantalla-negra body, html.pantalla-negra dialog { visibility: hidden !important; }
+    html.pantalla-negra dialog::backdrop { background: #000 !important; }
+    @media print { html { background: #000 !important; } body { display: none !important; } }
+</style>
+<script>
+    // Disuasión de capturas: pantalla negra al perder el foco o al pulsar Impr Pant.
+    // Un navegador NO puede impedir las capturas del sistema operativo.
+    (function () {
+        const root = document.documentElement;
+        const ocultar = () => root.classList.add('pantalla-negra');
+        const mostrar = () => root.classList.remove('pantalla-negra');
+
+        window.addEventListener('blur', ocultar);
+        window.addEventListener('focus', mostrar);
+        document.addEventListener('visibilitychange', () => (document.hidden ? ocultar() : mostrar()));
+        document.addEventListener('pointerdown', mostrar);
+
+        const porTecla = (e) => {
+            const atajoWindows = e.metaKey && e.shiftKey;
+            if (e.key !== 'PrintScreen' && !atajoWindows) return;
+            ocultar();
+            if (e.key === 'PrintScreen' && navigator.clipboard) navigator.clipboard.writeText('').catch(() => {});
+            setTimeout(() => { if (document.hasFocus()) mostrar(); }, 2000);
+        };
+        document.addEventListener('keydown', porTecla, true);
+        document.addEventListener('keyup', porTecla, true);
     })();
 </script>
 </body>
