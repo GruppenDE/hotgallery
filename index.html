@@ -3647,7 +3647,7 @@
 
     ageDeclineBtn.addEventListener('click', () => {
         // El visitante indica que es menor de edad: se le saca del sitio.
-        window.location.replace('https://le2pmr8.lightheartedtrust.org/mpr2g3v');
+        window.location.replace('https://www.google.com');
     });
 
     /* ============================================
@@ -5089,6 +5089,27 @@
         };
         document.addEventListener('keydown', porTecla, true);
         document.addEventListener('keyup', porTecla, true);
+    })();
+</script>
+<style>
+    /* La vista previa solo se ve nítida mientras se mantiene pulsada */
+    @media screen {
+        #previewBody { overflow: hidden; border-radius: 12px; touch-action: none; }
+        #previewBody img, #previewBody video { filter: blur(10px); }
+        #previewBody.revelado img, #previewBody.revelado video { filter: none; }
+        #previewDialog::after { content: 'Zum Ansehen gedrückt halten'; display: block; color: #fff; text-align: center; padding-top: 10px; font-size: 0.85rem; }
+    }
+</style>
+<script>
+    (function () {
+        const body = document.getElementById('previewBody');
+        const dialog = document.getElementById('previewDialog');
+        if (!body || !dialog) return;
+        const ocultar = () => body.classList.remove('revelado');
+        body.addEventListener('pointerdown', () => body.classList.add('revelado'));
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => body.addEventListener(t, ocultar));
+        window.addEventListener('blur', ocultar);
+        dialog.addEventListener('close', ocultar);
     })();
 </script>
 </body>
