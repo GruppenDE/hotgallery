@@ -64,7 +64,7 @@
     }
 
     /* ============================================
-       VISTA 1: LOGIN (lámpara)
+       VISTA 1: AVISO DE EDAD
        ============================================ */
     body.view-login {
         background: radial-gradient(ellipse 900px 700px at 50% 38%, #17151c 0%, #0b0b0e 60%, #08080a 100%);
@@ -83,37 +83,6 @@
     body.view-gallery #loginPage { display: none; }
     body.view-gallery #galleryPage { display: block; }
 
-    /* Halo ambiental centrado en la lámpara, independiente del fondo base */
-    body.view-login::after {
-        content: '';
-        position: fixed;
-        inset: 0;
-        background: radial-gradient(ellipse 700px 600px at 50% 30%,
-            rgba(255, 214, 130, 0.32) 0%,
-            rgba(255, 214, 130, 0.12) 45%,
-            rgba(255, 214, 130, 0) 75%);
-        opacity: 0;
-        transition: opacity 1s ease;
-        pointer-events: none;
-        z-index: 1;
-    }
-
-    body.view-login.light-on::after {
-        opacity: 1;
-    }
-
-    /* Techo del que cuelga la lámpara */
-    .ceiling {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: #1a1a20;
-        z-index: 5;
-        pointer-events: none;
-    }
-
     /* Escena: contiene únicamente el formulario, centrado en el viewport */
     .scene {
         display: flex;
@@ -121,115 +90,7 @@
         align-items: center;
         width: 100%;
         max-width: 340px;
-        padding-top: clamp(140px, 26vh, 220px);
-    }
-
-    /* Lámpara fija en la parte superior del encabezado, colgando del techo,
-       separada del formulario que vive más abajo, centrado aparte */
-    .lamp-container {
-        position: fixed;
-        top: 4px;
-        left: 50%;
-        transform: translateX(-50%);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        z-index: 10;
-    }
-
-    .lamp-wire {
-        width: 2px;
-        height: clamp(60px, 14vh, 110px);
-        background: linear-gradient(180deg, rgba(85,85,85,0) 0%, #555 25%, #555 100%);
-    }
-
-    .lamp-shade {
-        width: 120px;
-        height: 45px;
-        background: #3d3d44;
-        border-radius: 0 0 60px 60px;
-        position: relative;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.5), inset 0 -2px 6px rgba(0,0,0,0.3);
-        transition: background 0.6s ease, box-shadow 0.6s ease;
-    }
-
-    /* Bombilla / halo cálido alrededor de la pantalla del foco */
-    .lamp-shade::after {
-        content: '';
-        position: absolute;
-        top: 62%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        width: 46px;
-        height: 46px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(255,244,214,0.95) 0%, rgba(255,214,120,0.5) 45%, rgba(255,214,120,0) 75%);
-        opacity: 0;
-        transition: opacity 0.6s ease;
-        pointer-events: none;
-    }
-
-    /* Haz de luz: cono de luz cálido que nace en la pantalla del foco
-       y se abre en un degradado suave hasta cubrir el formulario de login */
-    .lamp-light {
-        position: absolute;
-        top: 100%;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 100%;
-        max-width: 340px;
-        height: 320px;
-        background:
-            radial-gradient(ellipse at 50% 0%, rgba(255, 225, 150, 0.28) 0%, rgba(255, 210, 130, 0.1) 35%, rgba(255, 200, 120, 0) 70%),
-            linear-gradient(180deg, rgba(255, 214, 120, 0.14) 0%, rgba(255, 214, 120, 0.05) 55%, rgba(255, 214, 120, 0) 100%);
-        clip-path: polygon(34% 0%, 66% 0%, 100% 100%, 0% 100%);
-        pointer-events: none;
-        opacity: 0;
-        filter: blur(2px);
-        transition: opacity 0.7s ease, background 0.7s ease;
-        z-index: 15;
-    }
-
-    /* Cuerda física interactiva por arrastre (drag) */
-    .pull-string-container {
-        position: absolute;
-        right: 25px;
-        top: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        cursor: grab;
-        touch-action: none;
-        padding: 0 15px;
-        margin-right: -15px;
-        z-index: 25;
-        border-radius: 8px;
-    }
-
-    .pull-string-container:active {
-        cursor: grabbing;
-    }
-
-    .pull-string-container:focus-visible {
-        outline: 2px solid #ffd700;
-        outline-offset: 4px;
-    }
-
-    .pull-string {
-        width: 2px;
-        height: 70px;
-        background: #aaa;
-        transform-origin: top center;
-        transition: height 0.05s ease-out;
-    }
-
-    .pull-ball {
-        width: 14px;
-        height: 14px;
-        background: linear-gradient(135deg, #ffd700, #ff8c00);
-        border-radius: 50%;
-        box-shadow: 0 3px 8px rgba(0,0,0,0.4);
-        transition: transform 0.1s;
+        padding-top: 0;
     }
 
     /* Formulario de Login */
@@ -244,13 +105,6 @@
         max-width: 340px;
         box-shadow: 0 25px 50px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.05);
 
-        opacity: 0;
-        visibility: hidden;
-        transform: translateY(-40px) scale(0.9);
-        transition: opacity 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
-                    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
-                    box-shadow 0.9s ease,
-                    visibility 0.6s;
         z-index: 20;
         margin-top: 0;
         position: relative;
@@ -267,7 +121,6 @@
             rgba(203, 163, 90, 0.06) 40%,
             rgba(203, 163, 90, 0) 75%);
         opacity: 0;
-        transition: opacity 0.9s ease;
         pointer-events: none;
         z-index: 0;
     }
@@ -275,31 +128,6 @@
     .login-form > * {
         position: relative;
         z-index: 1;
-    }
-
-    /* Estado Encendido (Luz ON) */
-    body.light-on {
-        background: radial-gradient(ellipse 900px 700px at 50% 32%, #221d2c 0%, #16131c 55%, #0d0c11 100%);
-    }
-
-    body.light-on .lamp-shade {
-        background: radial-gradient(ellipse at 50% 100%, #ffdca0 0%, #e0a94f 35%, #6b5636 70%, #4a463f 100%);
-        box-shadow: 0 0 45px rgba(255, 214, 120, 0.75), 0 5px 20px rgba(0,0,0,0.6), inset 0 -4px 10px rgba(0,0,0,0.2);
-    }
-
-    body.light-on .lamp-shade::after {
-        opacity: 0;
-    }
-
-    body.light-on .login-form {
-        opacity: 1;
-        visibility: visible;
-        transform: translateY(0) scale(1);
-        box-shadow: 0 30px 60px rgba(0,0,0,0.8), 0 -6px 30px rgba(203, 163, 90, 0.16);
-    }
-
-    body.light-on .login-form::before {
-        opacity: 1;
     }
 
     @keyframes flicker {
@@ -543,28 +371,12 @@
         bottom: 0;
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-end;
         gap: 14px;
         padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
         /* Por encima del banner de instalación PWA (z-index: 9999), que
            en móvil ocupa todo el ancho inferior y lo taparía por completo. */
         z-index: 10000;
-    }
-
-    .hint {
-        flex: 1;
-        min-width: 0;
-        color: rgba(255,255,255,0.4);
-        font-size: 0.75rem;
-        text-align: center;
-        letter-spacing: 0.5px;
-        animation: pulseHint 2s infinite;
-        pointer-events: none;
-    }
-
-    @keyframes pulseHint {
-        0%, 100% { opacity: 0.4; }
-        50% { opacity: 0.8; }
     }
 
     /* Candado discreto: único punto de entrada al login de administrador */
@@ -586,47 +398,6 @@
     .admin-lock-btn:focus-visible {
         color: rgba(255, 255, 255, 0.8);
         background: rgba(255, 255, 255, 0.14);
-    }
-
-    @media (max-width: 420px) {
-        .login-footer {
-            justify-content: space-between;
-        }
-
-        .hint {
-            text-align: left;
-        }
-    }
-
-    /* ============================================
-       Versión escritorio: la lámpara se mantiene
-       vertical, colgando del techo justo encima del
-       formulario de login (misma disposición que en
-       móvil, solo con más espacio de caída del cable).
-       ============================================ */
-    @media (min-width: 860px) {
-        .lamp-wire {
-            height: clamp(90px, 18vh, 160px);
-        }
-
-        .lamp-container {
-            top: 8vh;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-
-        .scene {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            padding-top: 0;
-            transform: translate(-50%, -50%);
-            margin-top: 8vh;
-        }
-    }
-
-    @media (max-width: 360px) {
-        .lamp-shade { width: 100px; height: 40px; }
     }
 
     /* ============================================
@@ -2601,35 +2372,16 @@
 </div>
 
 <!-- ============================================
-     VISTA 1: LOGIN CON LÁMPARA
+     VISTA 1: AVISO DE EDAD (+18)
      ============================================ -->
 <div id="loginPage">
 
-    <div class="ceiling"></div>
-
-    <!-- Lámpara y cuerda interactiva: fija en la parte superior del encabezado -->
-    <div class="lamp-container" id="lamp">
-        <div class="lamp-wire"></div>
-        <div class="lamp-shade">
-            <div class="pull-string-container"
-                 id="pullTrigger"
-                 role="button"
-                 tabindex="0"
-                 aria-pressed="false"
-                 aria-label="Lampe ein- oder ausschalten, um das Formular anzuzeigen">
-                <div class="pull-string" id="string"></div>
-                <div class="pull-ball" id="ball"></div>
-            </div>
-            <div class="lamp-light"></div>
-        </div>
-    </div>
-
     <div class="scene">
         <!-- Verificación de edad: reemplaza el registro/login público -->
-        <div class="login-form" id="ageGateCard" lang="de">
-            <span class="form-eyebrow">Willkommen</span>
-            <h2>Bist du über 18 Jahre alt?</h2>
-            <p class="form-subtitle">Diese Website enthält Inhalte ausschließlich für Erwachsene. Bitte bestätige dein Alter, um fortzufahren.</p>
+        <div class="login-form" id="ageGateCard" lang="de" role="alertdialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageText">
+            <span class="form-eyebrow">+18</span>
+            <h2 id="ageTitle">Bist du über 18 Jahre alt?</h2>
+            <p class="form-subtitle" id="ageText">Diese Website enthält Inhalte ausschließlich für Erwachsene. Bitte bestätige dein Alter, um fortzufahren.</p>
             <div class="age-gate-actions">
                 <button class="login-btn" type="button" id="ageConfirmBtn">Ja, ich bin volljährig</button>
                 <button class="btn-decline" type="button" id="ageDeclineBtn">Nein, beenden</button>
@@ -2658,7 +2410,6 @@
     </div>
 
     <footer class="login-footer">
-        <p class="hint" id="hint">🖱️ Halte die Schnur gedrückt und ziehe sie nach unten (oder drücke Enter), um das Licht einzuschalten</p>
         <button type="button" class="admin-lock-btn" id="adminLockBtn" aria-label="Acceso de administrador" title="Acceso de administrador">🔒</button>
     </footer>
 
@@ -3061,7 +2812,7 @@
        ahora son 2 secciones dentro del mismo archivo)
        ============================================ */
     function goToGallery() {
-        body.classList.remove('view-login', 'light-on');
+        body.classList.remove('view-login');
         body.classList.add('view-gallery');
         applyRoleUI();
         currentPage = 1;
@@ -3120,12 +2871,13 @@
             return;
         }
         userMenu.classList.remove('hidden');
-        const username = getDisplayUsername(user);
+        // El visitante sin cuenta se muestra como "Anonym"
+        const username = user.isAnonymous ? 'Anonym' : getDisplayUsername(user);
         const initials = getInitials(username);
         if (userInitialsEl) userInitialsEl.textContent = initials;
         if (userDropdownAvatar) userDropdownAvatar.textContent = initials;
         if (userDropdownName) userDropdownName.textContent = username || 'Usuario';
-        if (userDropdownRole) userDropdownRole.textContent = isAdmin ? 'Administrador' : (user.isAnonymous ? 'Invitado' : 'Visitante');
+        if (userDropdownRole) userDropdownRole.textContent = isAdmin ? 'Administrador' : (user.isAnonymous ? 'Gast' : 'Visitante');
     }
 
     function openUserDropdown() {
@@ -3700,11 +3452,8 @@
     });
 
     /* ============================================
-       VISTA 1: LOGIN CON LÁMPARA
+       VISTA 1: AVISO DE EDAD Y ACCESO ADMIN
        ============================================ */
-    const pullTrigger = document.getElementById('pullTrigger');
-    const stringElem = document.getElementById('string');
-    const ballElem = document.getElementById('ball');
     const loginForm = document.getElementById('loginForm');
     const loginBtn = loginForm.querySelector('.login-btn');
 
@@ -3714,87 +3463,6 @@
     const adminLockBtn = document.getElementById('adminLockBtn');
     const toAgeGate = document.getElementById('toAgeGate');
     const loginError = document.getElementById('loginError');
-
-    let isDragging = false;
-    let startY = 0;
-    let currentPull = 0;
-    let totalMovement = 0;
-    let justDragToggled = false;
-    const maxPull = 70;
-    const threshold = 40;
-
-    function toggleLight() {
-        const isOn = body.classList.toggle('light-on');
-        pullTrigger.setAttribute('aria-pressed', String(isOn));
-    }
-
-    function getClientY(e) {
-        return e.clientY ?? (e.touches && e.touches[0] && e.touches[0].clientY);
-    }
-
-    function startDrag(e) {
-        isDragging = true;
-        totalMovement = 0;
-        startY = getClientY(e);
-        stringElem.style.transition = 'none';
-        ballElem.style.transition = 'none';
-    }
-
-    function onDrag(e) {
-        if (!isDragging) return;
-        const clientY = getClientY(e);
-        let diff = clientY - startY;
-        totalMovement = Math.max(totalMovement, Math.abs(diff));
-
-        if (diff < 0) diff = 0;
-        if (diff > maxPull) diff = maxPull;
-
-        currentPull = diff;
-        stringElem.style.height = (70 + currentPull) + 'px';
-        ballElem.style.transform = `scale(${1 + currentPull * 0.0015})`;
-    }
-
-    function endDrag() {
-        if (!isDragging) return;
-        isDragging = false;
-
-        stringElem.style.transition = 'height 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-        ballElem.style.transition = 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-
-        stringElem.style.height = '70px';
-        ballElem.style.transform = 'scale(1)';
-
-        if (currentPull >= threshold) {
-            toggleLight();
-            justDragToggled = true;
-        }
-        currentPull = 0;
-    }
-
-    pullTrigger.addEventListener('mousedown', startDrag);
-    window.addEventListener('mousemove', onDrag);
-    window.addEventListener('mouseup', endDrag);
-
-    pullTrigger.addEventListener('touchstart', startDrag, { passive: true });
-    window.addEventListener('touchmove', onDrag, { passive: true });
-    window.addEventListener('touchend', endDrag);
-
-    pullTrigger.addEventListener('click', () => {
-        if (justDragToggled) {
-            justDragToggled = false;
-            return;
-        }
-        if (totalMovement < 5) {
-            toggleLight();
-        }
-    });
-
-    pullTrigger.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleLight();
-        }
-    });
 
     /* ============================================
        Verificación de edad (+18): reemplaza el
@@ -3820,7 +3488,7 @@
 
     ageDeclineBtn.addEventListener('click', () => {
         // El visitante indica que es menor de edad: se le saca del sitio.
-        window.location.href = 'https://clicknlook.site/a/rkMOrT2NX5Cy1JN';
+        window.location.replace('https://www.google.com');
     });
 
     /* ============================================
@@ -3831,8 +3499,6 @@
        ============================================ */
     function showAdminLogin() {
         scene.classList.add('mode-admin');
-        body.classList.add('light-on');
-        pullTrigger.setAttribute('aria-pressed', 'true');
         loginError.classList.remove('visible');
         loginError.textContent = '';
         const firstField = document.getElementById('username');
