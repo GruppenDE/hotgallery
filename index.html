@@ -404,8 +404,11 @@
        VISTA 2: PANEL DE ADMINISTRACIÓN (galería)
        ============================================ */
     body.view-gallery {
+        height: auto;
+        min-height: 100dvh;
         background:
-            radial-gradient(ellipse 1100px 800px at 50% 0%, #1a171f 0%, #0b0b0e 55%, #08080a 100%);
+            radial-gradient(ellipse 1100px 800px at 50% 0%, #1a171f 0%, #0b0b0e 55%, #08080a 100%)
+            top center / 100% 800px no-repeat #08080a;
         padding: 32px 20px 70px;
     }
 
@@ -1621,7 +1624,7 @@
        FOOTER: redes sociales
        ============================================ */
     .site-footer {
-        margin-top: 60px;
+        margin-top: 32px;
         border-top: 1px solid var(--panel-border);
         background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0));
     }
@@ -1980,9 +1983,10 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 28px;
+        flex-wrap: nowrap;
+        gap: clamp(4px, 1.6vw, 8px);
+        width: 100%;
+        margin: 32px auto 0;
     }
 
     .pagination:empty { display: none; }
@@ -2018,6 +2022,12 @@
     .page-btn:disabled {
         opacity: 0.35;
         cursor: not-allowed;
+    }
+
+    /* En pantallas muy estrechas los botones se reducen y siguen en una fila */
+    @media (max-width: 380px) {
+        .page-btn { min-width: 30px; height: 34px; padding: 0 6px; }
+        .page-ellipsis { padding: 0; }
     }
 
     .page-ellipsis {
